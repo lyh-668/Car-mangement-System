@@ -8,6 +8,9 @@ const error = ref("");
 const isEditing = ref(false);
 const editingId = ref(null);
 
+let abortController = null;
+let currentRequestId = 0;
+
 const filters = reactive({
   keyword: "",
   status: ""
@@ -22,14 +25,41 @@ const form = reactive({
 });
 
 async function loadCars() {
+  currentRequestId++;
+  const requestId = currentRequestId;
+
+  if (abortController) {
+    abortController.abort();
+  }
+
+  abortController = new AbortController();
+  const signal = abortController.signal;
+
   loading.value = true;
   error.value = "";
+  
   try {
-    cars.value = await getCars(filters.keyword, filters.status);
+    const result = await getCars(filters.keyword, filters.status, signal);
+    
+    if (requestId !== currentRequestId) {
+      return;
+    }
+    
+    cars.value = result;
   } catch (e) {
+    if (e.name === "AbortError") {
+      return;
+    }
+    
+    if (requestId !== currentRequestId) {
+      return;
+    }
+    
     error.value = e.message;
   } finally {
-    loading.value = false;
+    if (requestId === currentRequestId) {
+      loading.value = false;
+    }
   }
 }
 
