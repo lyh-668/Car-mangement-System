@@ -8,6 +8,11 @@ const error = ref("");
 const isEditing = ref(false);
 const editingId = ref(null);
 
+const filters = reactive({
+  keyword: "",
+  status: ""
+});
+
 const form = reactive({
   brand: "",
   model: "",
@@ -20,12 +25,18 @@ async function loadCars() {
   loading.value = true;
   error.value = "";
   try {
-    cars.value = await getCars();
+    cars.value = await getCars(filters.keyword, filters.status);
   } catch (e) {
     error.value = e.message;
   } finally {
     loading.value = false;
   }
+}
+
+function resetFilters() {
+  filters.keyword = "";
+  filters.status = "";
+  loadCars();
 }
 
 function resetForm() {
@@ -108,6 +119,21 @@ onMounted(loadCars);
 
     <section class="card">
       <h2>车辆列表</h2>
+      <div class="search-bar">
+        <input 
+          v-model="filters.keyword" 
+          placeholder="搜索品牌/车型/车牌号..." 
+          @keyup.enter="loadCars"
+        />
+        <select v-model="filters.status">
+          <option value="">全部状态</option>
+          <option value="可用">可用</option>
+          <option value="维修中">维修中</option>
+          <option value="已停用">已停用</option>
+        </select>
+        <button type="button" @click="loadCars">搜索</button>
+        <button type="button" class="secondary" @click="resetFilters">重置</button>
+      </div>
       <p v-if="loading">加载中...</p>
       <p v-if="error" class="error">{{ error }}</p>
       <table v-if="!loading && cars.length > 0">

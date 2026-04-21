@@ -23,7 +23,11 @@ public class CarController {
     }
 
     @GetMapping
-    public List<Car> list() {
+    public List<Car> list(@RequestParam(required = false) String keyword, 
+                          @RequestParam(required = false) String status) {
+        if ((keyword != null && !keyword.trim().isEmpty()) || (status != null && !status.trim().isEmpty())) {
+            return carService.search(keyword, status);
+        }
         return carService.findAll();
     }
 
