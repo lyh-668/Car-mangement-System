@@ -27,6 +27,25 @@ public class CarService {
         return new ArrayList<>(cars);
     }
 
+    public List<Car> search(String keyword, String status) {
+        return cars.stream()
+                .filter(car -> {
+                    boolean matchKeyword = true;
+                    if (keyword != null && !keyword.trim().isEmpty()) {
+                        String lowerKeyword = keyword.toLowerCase().trim();
+                        matchKeyword = car.getBrand().toLowerCase().contains(lowerKeyword)
+                                || car.getModel().toLowerCase().contains(lowerKeyword)
+                                || car.getPlateNumber().toLowerCase().contains(lowerKeyword);
+                    }
+                    boolean matchStatus = true;
+                    if (status != null && !status.trim().isEmpty()) {
+                        matchStatus = car.getStatus().equals(status);
+                    }
+                    return matchKeyword && matchStatus;
+                })
+                .toList();
+    }
+
     public Optional<Car> findById(Long id) {
         return cars.stream().filter(car -> car.getId().equals(id)).findFirst();
     }

@@ -18,8 +18,19 @@ async function request(url, options = {}) {
   return res.json();
 }
 
-export function getCars() {
-  return request(BASE_URL);
+export function getCars(keyword, status) {
+  let url = BASE_URL;
+  const params = [];
+  if (keyword && keyword.trim()) {
+    params.push(`keyword=${encodeURIComponent(keyword.trim())}`);
+  }
+  if (status && status.trim()) {
+    params.push(`status=${encodeURIComponent(status.trim())}`);
+  }
+  if (params.length > 0) {
+    url += `?${params.join('&')}`;
+  }
+  return request(url);
 }
 
 export function createCar(payload) {

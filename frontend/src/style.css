@@ -85,6 +85,23 @@ td {
   gap: 8px;
 }
 
+.search-bar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.search-bar input {
+  flex: 1;
+  min-width: 200px;
+}
+
+.search-bar select {
+  min-width: 120px;
+}
+
 .small {
   padding: 6px 10px;
 }
