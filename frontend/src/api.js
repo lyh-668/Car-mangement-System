@@ -18,7 +18,7 @@ async function request(url, options = {}) {
   return res.json();
 }
 
-export function getCars(keyword, status) {
+export function getCars(keyword, status, signal) {
   let url = BASE_URL;
   const params = [];
   if (keyword && keyword.trim()) {
@@ -30,7 +30,11 @@ export function getCars(keyword, status) {
   if (params.length > 0) {
     url += `?${params.join('&')}`;
   }
-  return request(url);
+  const options = {};
+  if (signal) {
+    options.signal = signal;
+  }
+  return request(url, options);
 }
 
 export function createCar(payload) {
